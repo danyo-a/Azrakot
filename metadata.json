@@ -1,0 +1,6 @@
+{
+  "name": "CIVICS MASTER — הכנה לבגרות באזרחות",
+  "description": "אפליקציית לימוד אינטראקטיבית לבגרות באזרחות (שאלון 34281, 2 יחידות לימוד) מותאמת ל-iPhone בעברית מלאה ו-RTL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
