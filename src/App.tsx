@@ -1,10 +1,17 @@
-import { BarChart3, BookOpen, Home, Target } from 'lucide-react';
+import { BarChart3, BookOpen, FileCheck2, Home, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { BagrutScreen } from './components/BagrutScreen';
 import { DashboardScreen } from './components/DashboardScreen';
 import { PracticeScreen } from './components/PracticeScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { StudyScreen } from './components/StudyScreen';
-import { PracticeMode, QuizSessionResult, ScreenId, UserProgressState } from './types/civics';
+import {
+  BagrutExamProgress,
+  PracticeMode,
+  QuizSessionResult,
+  ScreenId,
+  UserProgressState,
+} from './types/civics';
 import {
   loadProgress,
   recordQuestionAttempt,
@@ -17,6 +24,7 @@ const NAV_ITEMS: { id: ScreenId; label: string; mobileLabel: string; icon: typeo
   { id: 'home', label: 'בית', mobileLabel: 'בית', icon: Home },
   { id: 'study', label: 'חומר לימוד', mobileLabel: 'לימוד', icon: BookOpen },
   { id: 'practice', label: 'תרגול', mobileLabel: 'תרגול', icon: Target },
+  { id: 'bagrut', label: 'בחינות בגרות', mobileLabel: 'בגרות', icon: FileCheck2 },
   { id: 'results', label: 'תוצאות', mobileLabel: 'תוצאות', icon: BarChart3 },
 ];
 
@@ -97,6 +105,16 @@ export default function App() {
     setProgress(fresh);
     setSelectedTopicId(null);
     setSelectedSessionId(null);
+  };
+
+  const handleUpdateBagrutProgress = (examId: string, examProgress: BagrutExamProgress) => {
+    setProgress((prev) => ({
+      ...prev,
+      bagrut_progress: {
+        ...(prev.bagrut_progress ?? {}),
+        [examId]: examProgress,
+      },
+    }));
   };
 
   return (
@@ -191,6 +209,14 @@ export default function App() {
           />
         )}
 
+        {screen === 'bagrut' && (
+          <BagrutScreen
+            progress={progress}
+            onUpdateBagrutProgress={handleUpdateBagrutProgress}
+            onOpenLesson={handleOpenLesson}
+          />
+        )}
+
         {screen === 'results' && (
           <ResultsScreen
             progress={progress}
@@ -208,7 +234,7 @@ export default function App() {
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
         aria-label="תפריט תחתון"
       >
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-cols-5 h-16">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = screen === item.id;

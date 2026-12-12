@@ -46,6 +46,10 @@ export function StudyScreen({
   const [searchQuery, setSearchQuery] = useState('');
   const [chapterTab, setChapterTab] = useState<ChapterTab>('learn');
   const [draftAnswers, setDraftAnswers] = useState<Record<string, string>>({});
+  const [structuredDrafts, setStructuredDrafts] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [freeformModeIds, setFreeformModeIds] = useState<Record<string, boolean>>({});
   const [visibleHints, setVisibleHints] = useState<Record<string, boolean>>({});
   const [visibleSolutions, setVisibleSolutions] = useState<Record<string, boolean>>({});
 
@@ -627,6 +631,71 @@ export function StudyScreen({
                     );
                     const hintOpen = Boolean(visibleHints[oq.open_question_id]);
                     const solutionOpen = Boolean(visibleSolutions[oq.open_question_id]);
+                    const isFreeform = Boolean(freeformModeIds[oq.open_question_id]);
+                    const structuredFields =
+                      oq.question_type === 'שאלת ידע'
+                        ? [
+                            {
+                              key: 'define',
+                              label: '1. הצגת המושג / הכלל המרכזי',
+                              placeholder: 'הגדר במדויק לפי הנדרש בבחינת הבגרות...',
+                              rows: 2,
+                            },
+                            {
+                              key: 'detail',
+                              label: '2. הרחבה ופירוט מלא לפי סעיפי השאלה',
+                              placeholder: 'פרט דוגמאות, תנאים או הבחנות כנדרש (2–3 משפטים)...',
+                              rows: 3,
+                            },
+                          ]
+                        : [
+                            {
+                              key: 'identify',
+                              label: 'ציינו (שם המושג / הזכות / העיקרון)',
+                              placeholder: 'ציינו במדויק את המושג...',
+                              rows: 1,
+                            },
+                            {
+                              key: 'present',
+                              label: 'הציגו (הגדרה מקצועית מלאה)',
+                              placeholder: 'הציגו את הגדרת המושג מתוכנית הלימודים...',
+                              rows: 2,
+                            },
+                            {
+                              key: 'quote',
+                              label: 'צטטו / בססו מן הקטע (משפט מדויק בין מירכאות)',
+                              placeholder: '"העתיקו משפט רלוונטי מן האירוע או מקטע המקור..."',
+                              rows: 2,
+                            },
+                            {
+                              key: 'explain',
+                              label: 'הסבירו (קישור בין הציטוט/ביסוס לבין המושג)',
+                              placeholder: 'הסבירו כיצד המושג בא לידי ביטוי בנתוני השאלה...',
+                              rows: 2,
+                            },
+                          ];
+
+                    const currentStructured = structuredDrafts[oq.open_question_id] ?? {};
+
+                    const updateStructuredField = (fieldKey: string, val: string) => {
+                      const nextFields = { ...currentStructured, [fieldKey]: val };
+                      setStructuredDrafts((prev) => ({
+                        ...prev,
+                        [oq.open_question_id]: nextFields,
+                      }));
+                      const combined = structuredFields
+                        .map((f) =>
+                          nextFields[f.key]?.trim()
+                            ? `${f.label}: ${nextFields[f.key].trim()}`
+                            : ''
+                        )
+                        .filter(Boolean)
+                        .join('\n');
+                      setDraftAnswers((prev) => ({
+                        ...prev,
+                        [oq.open_question_id]: combined,
+                      }));
+                    };
 
                     return (
                       <article
@@ -644,30 +713,68 @@ export function StudyScreen({
                             <span className="font-mono-num">{oq.points} נקודות</span>
                           </span>
 
-                          {isReviewed && (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                              <CheckCircle2 className="w-4 h-4" />
-                              <span>תורגל</span>
-                            </span>
-                          )}
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFreeformModeIds((prev) => ({
+                                  ...prev,
+                                  [oq.open_question_id]: !prev[oq.open_question_id],
+                                }))
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition-colors whitespace-nowrap"
+                            >
+                              {isFreeform ? 'עבור לתבנית בגרות מובנית' : 'עבור לכתיבה חופשית'}
+                            </button>
+
+                            {isReviewed && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>תורגל</span>
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed whitespace-pre-line">
                           {oq.question_text}
                         </p>
 
-                        <textarea
-                          rows={4}
-                          value={draftAnswers[oq.open_question_id] ?? ''}
-                          onChange={(e) =>
-                            setDraftAnswers((prev) => ({
-                              ...prev,
-                              [oq.open_question_id]: e.target.value,
-                            }))
-                          }
-                          placeholder="כתוב כאן את התשובה שלך במבנה: ציון ← הצגה ← הסבר וקישור..."
-                          className="w-full rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
-                        />
+                        {!isFreeform ? (
+                          <div className="space-y-2.5 pt-0.5">
+                            {structuredFields.map((field) => (
+                              <div key={field.key} className="space-y-1">
+                                <label
+                                  htmlFor={`${oq.open_question_id}-${field.key}`}
+                                  className="block text-xs font-semibold text-slate-700"
+                                >
+                                  {field.label}
+                                </label>
+                                <textarea
+                                  id={`${oq.open_question_id}-${field.key}`}
+                                  rows={field.rows}
+                                  value={currentStructured[field.key] ?? ''}
+                                  onChange={(e) => updateStructuredField(field.key, e.target.value)}
+                                  placeholder={field.placeholder}
+                                  className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <textarea
+                            rows={4}
+                            value={draftAnswers[oq.open_question_id] ?? ''}
+                            onChange={(e) =>
+                              setDraftAnswers((prev) => ({
+                                ...prev,
+                                [oq.open_question_id]: e.target.value,
+                              }))
+                            }
+                            placeholder="כתוב כאן את התשובה שלך במבנה: ציון ← הצגה ← ציטוט/ביסוס ← הסבר..."
+                            className="w-full rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
+                          />
+                        )}
 
                         <div className="flex flex-wrap items-center gap-2">
                           <button

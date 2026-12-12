@@ -19,6 +19,7 @@ export const INITIAL_PROGRESS_STATE: UserProgressState = {
   question_stats: {},
   sessions: [],
   last_active_topic_id: null,
+  bagrut_progress: {},
 };
 
 export function loadProgress(): UserProgressState {
@@ -65,6 +66,10 @@ export function loadProgress(): UserProgressState {
       question_stats: parsed.question_stats && typeof parsed.question_stats === 'object' ? parsed.question_stats : {},
       sessions: normalizedSessions,
       last_active_topic_id: typeof parsed.last_active_topic_id === 'string' ? parsed.last_active_topic_id : null,
+      bagrut_progress:
+        parsed.bagrut_progress && typeof parsed.bagrut_progress === 'object'
+          ? parsed.bagrut_progress
+          : {},
     };
   } catch {
     return INITIAL_PROGRESS_STATE;

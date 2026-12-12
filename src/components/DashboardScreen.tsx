@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  FileCheck2,
   Play,
   RotateCcw,
   Target,
@@ -198,7 +199,7 @@ export function DashboardScreen({
       </section>
 
       {/* Core Working Action Buttons */}
-      <section aria-label="פעולות מהירות" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <section aria-label="פעולות מהירות" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <button
           type="button"
           onClick={() => onNavigate('study')}
@@ -228,6 +229,23 @@ export function DashboardScreen({
             <span>
               <span className="block text-sm font-semibold text-slate-900">תרגול שאלות</span>
               <span className="block text-xs text-slate-500">שאלות אמריקאיות עם הסבר</span>
+            </span>
+          </span>
+          <ArrowLeft className="w-4 h-4 text-slate-400 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('bagrut')}
+          className="min-h-[54px] rounded-2xl bg-white border border-slate-200 hover:border-sky-300 px-4 py-3 flex items-center justify-between text-right transition-colors"
+        >
+          <span className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-indigo-50 text-[#0F2A4A] flex items-center justify-center shrink-0">
+              <FileCheck2 className="w-5 h-5" />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-slate-900">בחינות בגרות 34281</span>
+              <span className="block text-xs text-slate-500">4 שאלוני בגרות 2025–2026</span>
             </span>
           </span>
           <ArrowLeft className="w-4 h-4 text-slate-400 shrink-0" />

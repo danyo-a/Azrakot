@@ -1,4 +1,4 @@
-export type ScreenId = 'home' | 'study' | 'practice' | 'results';
+export type ScreenId = 'home' | 'study' | 'practice' | 'bagrut' | 'results';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'bagrut';
 
@@ -130,10 +130,106 @@ export interface QuestionAttemptStats {
   last_attempted_at: string;
 }
 
+export type BagrutQuestionFormat =
+  | 'event_citation'
+  | 'knowledge'
+  | 'cluster'
+  | 'source_text'
+  | 'position_essay';
+
+export interface BagrutAnswerField {
+  key: string;
+  label: string;
+  placeholder: string;
+  rows?: number;
+}
+
+export interface BagrutModelSection {
+  label: string;
+  content: string;
+}
+
+export interface BagrutRubricItem {
+  label: string;
+  points: number;
+}
+
+export interface BagrutQuestion {
+  id: string;
+  number_label: string;
+  part_id: 'part1' | 'part2' | 'part3' | 'part4';
+  section_group: 'p1' | 'p2_core' | 'p2_cluster' | 'p3' | 'p4_event' | 'p4_position';
+  points: number;
+  format: BagrutQuestionFormat;
+  cluster_name?: string;
+  related_topic_ids: string[];
+  stimulus_title?: string;
+  stimulus_text?: string;
+  prompt_lines: string[];
+  requires_quote?: boolean;
+  answer_fields: BagrutAnswerField[];
+  model_answer: BagrutModelSection[];
+  rubric: BagrutRubricItem[];
+  solution_note?: string;
+}
+
+export interface BagrutSectionRule {
+  section_group: 'p1' | 'p2_core' | 'p2_cluster' | 'p3' | 'p4_event' | 'p4_position';
+  title: string;
+  instruction: string;
+  required_count: number;
+  points_per_question: number;
+  total_points: number;
+}
+
+export interface BagrutPart {
+  part_id: 'part1' | 'part2' | 'part3' | 'part4';
+  title: string;
+  total_points: number;
+  instruction: string;
+  source_passage?: {
+    title?: string;
+    paragraphs: string[];
+    citation?: string;
+    extra_note?: string;
+  };
+  sections: BagrutSectionRule[];
+}
+
+export interface BagrutExam {
+  exam_id: string;
+  exam_code: string;
+  season_label: string;
+  date_label: string;
+  duration_minutes: number;
+  total_points: number;
+  exam_pdf_url: string;
+  solution_pdf_url: string;
+  solution_authors: string;
+  parts: BagrutPart[];
+  questions: BagrutQuestion[];
+}
+
+export interface BagrutQuestionAttempt {
+  fields: Record<string, string>;
+  checked_rubric_indices: number[];
+  self_score?: number;
+  updated_at: string;
+}
+
+export interface BagrutExamProgress {
+  selected_question_ids: string[];
+  attempts: Record<string, BagrutQuestionAttempt>;
+  elapsed_seconds: number;
+  submitted_at?: string;
+  submitted_score?: number;
+}
+
 export interface UserProgressState {
   completed_topic_ids: string[];
   reviewed_open_question_ids: string[];
   question_stats: Record<string, QuestionAttemptStats>;
   sessions: QuizSessionResult[];
   last_active_topic_id: string | null;
+  bagrut_progress?: Record<string, BagrutExamProgress>;
 }
